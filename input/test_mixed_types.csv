@@ -1,0 +1,6 @@
+id,name,age,score,grade,date
+1,Alice,25,85.5,A,2024-01-15
+2,Bob,30,ninety-two,B,2024-02-20
+3,Charlie,twenty-two,78.3,B,not-a-date
+4,Diana,28,88.7,A,2024-03-10
+5,12345,Eve,95.1,A+,2024-04-05

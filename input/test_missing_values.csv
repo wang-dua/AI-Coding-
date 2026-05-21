@@ -1,0 +1,8 @@
+id,name,age,score,grade
+1,Alice,25,85.5,A
+2,,30,,B
+3,Charlie,,78.3,
+4,Diana,28,,A
+5,Eve,35,95.1,A
+6,NaN,NaN,NaN,NaN
+7,   ,22,   ,

@@ -56,7 +56,7 @@ def clean_missing_values(df, strategy="drop"):
         return df.dropna().reset_index(drop=True)
     elif strategy == "mean_imputation":
         numeric_cols = df.select_dtypes(include=[np.number]).columns
-        df[numeric_cols] = df[numeric_cols].fillna(df[numeric_cols].mean())
+        df[numeric_cols ]= df[numeric_cols].fillna(df[numeric_cols].mean())
         return df
     elif strategy == "forward_fill":
         return df.ffill()
