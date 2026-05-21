@@ -3,6 +3,7 @@
 
 import csv
 import chardet
+import pandas as pd
 
 
 def detect_encoding(file_path):
@@ -60,3 +61,29 @@ def detect_delimiter(file_path, encoding='utf-8'):
             return dialect.delimiter
         except csv.Error:
             return ','
+
+
+def load_csv(file_path):
+    """安全加载CSV文件
+
+    自动检测文件编码和分隔符，将CSV文件加载为DataFrame。
+
+    Args:
+        file_path (str): CSV文件路径
+
+    Returns:
+        pandas.DataFrame: 加载的DataFrame
+
+    Raises:
+        FileNotFoundError: 文件不存在时抛出
+        ValueError: 文件路径为空时抛出
+        pd.errors.EmptyDataError: 文件为空时抛出
+    """
+    if not isinstance(file_path, str) or not file_path.strip():
+        raise ValueError("文件路径不能为空")
+
+    encoding = detect_encoding(file_path)
+    delimiter = detect_delimiter(file_path, encoding)
+
+    df = pd.read_csv(file_path, encoding=encoding, delimiter=delimiter)
+    return df
