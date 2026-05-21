@@ -33,7 +33,7 @@
 ## Phase 4: Validator Module
 
 - [x] Task 4.1: Validate empty values
-- [ ] Task 4.2: Validate numeric columns
+- [x] Task 4.2: Validate numeric columns
 - [ ] Task 4.3: Generate validation results
 
 ---
