@@ -62,3 +62,22 @@ def clean_missing_values(df, strategy="drop"):
         return df.ffill()
     else:
         raise ValueError(f"不支持的处理策略: {strategy}")
+
+
+def normalize_types(df):
+    """对DataFrame进行基本类型标准化
+
+    尝试将可以转换为数值类型的列进行转换。
+
+    Args:
+        df (pandas.DataFrame): 输入的DataFrame
+
+    Returns:
+        pandas.DataFrame: 类型标准化后的DataFrame
+    """
+    for col in df.columns:
+        try:
+            df[col] = pd.to_numeric(df[col])
+        except (ValueError, TypeError):
+            pass
+    return df
