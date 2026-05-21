@@ -94,10 +94,70 @@ def validate_numeric_columns(df):
     }
 
 
+def _build_check(name, passed, message):
+    """构建单项验证检查结果
+
+    Args:
+        name (str): 检查项名称
+        passed (bool): 是否通过
+        message (str): 描述信息
+
+    Returns:
+        dict: 单项检查结果
+    """
+    return {
+        "name": name,
+        "passed": passed,
+        "message": message
+    }
+
+
+def _collect_issues(empty_result, numeric_result):
+    """汇总所有验证问题为统一的 issues 列表
+
+    将空值验证和数值验证中发现的问题聚合为结构化列表，
+    便于 Reporter 模块直接使用。
+
+    Args:
+        empty_result (dict): 空值验证结果
+        numeric_result (dict): 数值列验证结果
+
+    Returns:
+        list: 问题列表，每项包含:
+            - type (str): 问题类型（empty_value / invalid_numeric）
+            - column (str): 所在列名
+            - row (int, optional): 所在行号（仅数值验证问题）
+            - value (str, optional): 无效值内容（仅数值验证问题）
+            - detail (str): 问题描述
+    """
+    issues = []
+
+    # 汇总空值问题
+    for col, count in empty_result.get("empty_per_column", {}).items():
+        issues.append({
+            "type": "empty_value",
+            "column": col,
+            "detail": f"列 '{col}' 包含 {count} 个空值"
+        })
+
+    # 汇总数值无效值问题
+    for iv in numeric_result.get("invalid_values", []):
+        issues.append({
+            "type": "invalid_numeric",
+            "column": iv["column"],
+            "row": iv["row"],
+            "value": iv["value"],
+            "detail": f"列 '{iv['column']}' 第 {iv['row']} 行存在无效数值 '{iv['value']}'"
+        })
+
+    return issues
+
+
 def validate_dataframe(df):
     """验证DataFrame
 
-    执行空值验证和数值列验证，生成综合验证结果。
+    执行空值验证和数值列验证，生成包含完整汇总信息的综合验证结果。
+    结果为结构化字典，便于后续 Reporter 模块直接使用。
 
     Args:
         df (pandas.DataFrame): 待验证的DataFrame
@@ -107,12 +167,54 @@ def validate_dataframe(df):
             - empty_validation (dict): 空值验证结果
             - numeric_validation (dict): 数值列验证结果
             - is_valid (bool): 数据是否通过全部验证
+            - summary (dict): 验证摘要，包含:
+                - total_rows (int): 总行数
+                - total_columns (int): 总列数
+                - columns (list): 列名列表
+                - total_checks (int): 总验证项数
+                - passed_checks (int): 通过的验证项数
+                - failed_checks (int): 失败的验证项数
+                - checks (list): 各验证项详细结果列表
+            - issues (list): 所有验证问题的统一列表
     """
     empty_result = validate_empty_values(df)
     numeric_result = validate_numeric_columns(df)
 
+    # 构建各项检查结果
+    checks = [
+        _build_check(
+            name="empty_value_validation",
+            passed=not empty_result["has_empty"],
+            message="空值验证通过" if not empty_result["has_empty"]
+            else f"发现 {empty_result['total_empty']} 个空值"
+        ),
+        _build_check(
+            name="numeric_validation",
+            passed=not numeric_result["has_invalid"],
+            message="数值验证通过" if not numeric_result["has_invalid"]
+            else f"发现 {numeric_result['total_invalid']} 个无效数值"
+        )
+    ]
+
+    passed_checks = sum(1 for c in checks if c["passed"])
+    failed_checks = len(checks) - passed_checks
+    is_valid = failed_checks == 0
+
+    # 汇总所有问题
+    issues = _collect_issues(empty_result, numeric_result)
+
     return {
         "empty_validation": empty_result,
         "numeric_validation": numeric_result,
-        "is_valid": not empty_result["has_empty"] and not numeric_result["has_invalid"]
+        "is_valid": is_valid,
+        "summary": {
+            "total_rows": len(df),
+            "total_columns": len(df.columns),
+            "columns": [str(col) for col in df.columns],
+            "total_checks": len(checks),
+            "passed_checks": passed_checks,
+            "failed_checks": failed_checks,
+            "checks": checks
+        },
+        "issues": issues
     }
