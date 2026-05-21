@@ -1,39 +1,52 @@
 {
   "row_statistics": {
-    "rows_before": 5,
-    "rows_after": 5,
-    "rows_removed": 0,
-    "rows_removed_percent": 0.0
+    "rows_before": 8,
+    "rows_after": 4,
+    "rows_removed": 4,
+    "rows_removed_percent": 0.5
   },
   "missing_value_statistics": {
     "missing_per_column": [
       {
-        "column": "id",
+        "column": "姓名",
         "before": 0,
         "after": 0
       },
       {
-        "column": "name",
-        "before": 0,
+        "column": "年龄",
+        "before": 2,
         "after": 0
       },
       {
-        "column": "score",
-        "before": 0,
+        "column": "城市",
+        "before": 1,
         "after": 0
       },
       {
-        "column": "grade",
-        "before": 0,
+        "column": "薪资",
+        "before": 2,
         "after": 0
       }
     ],
-    "total_missing_before": 0,
+    "total_missing_before": 5,
     "total_missing_after": 0,
-    "total_missing_reduced": 0,
-    "total_missing_reduced_percent": 0.0
+    "total_missing_reduced": 5,
+    "total_missing_reduced_percent": 1.0
   },
   "cleaning_operations": {
-    "operations": []
+    "operations": [
+      {
+        "operation": "drop_rows",
+        "affected_columns": [
+          "年龄",
+          "城市",
+          "薪资"
+        ],
+        "details": {
+          "rows_removed": 4,
+          "description": "移除了 4 行数据"
+        }
+      }
+    ]
   }
 }
