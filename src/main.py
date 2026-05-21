@@ -37,6 +37,9 @@ def run_pipeline(input_path):
         "report": None
     }
 
+    # 从输入文件路径提取基础文件名（不含目录和扩展名）
+    base_name = os.path.splitext(os.path.basename(input_path))[0]
+
     print("=" * 60)
     print("CSV Data Cleaning Pipeline")
     print("=" * 60)
@@ -122,7 +125,7 @@ def run_pipeline(input_path):
     os.makedirs(config.OUTPUT_DIR, exist_ok=True)
 
     # 导出Markdown报告
-    report_md_path = os.path.join(config.OUTPUT_DIR, config.REPORT_FILENAME)
+    report_md_path = os.path.join(config.OUTPUT_DIR, f"{base_name}_report.md")
     try:
         export_markdown_report(report_data, report_md_path)
         print(f"  Markdown报告已导出: {report_md_path}")
@@ -130,8 +133,7 @@ def run_pipeline(input_path):
         print(f"  [Warning] Markdown报告导出失败: {type(e).__name__}: {e}")
 
     # 导出JSON报告
-    report_json_filename = os.path.splitext(config.REPORT_FILENAME)[0] + ".json"
-    report_json_path = os.path.join(config.OUTPUT_DIR, report_json_filename)
+    report_json_path = os.path.join(config.OUTPUT_DIR, f"{base_name}_report.json")
     try:
         export_json_report(report_data, report_json_path)
         print(f"  JSON报告已导出: {report_json_path}")
@@ -140,7 +142,7 @@ def run_pipeline(input_path):
 
     # ========== Step 5: Export - 导出清洗后的CSV ==========
     print("\n[Step 5] 正在导出清洗后的CSV文件...")
-    output_csv_path = os.path.join(config.OUTPUT_DIR, config.OUTPUT_FILENAME)
+    output_csv_path = os.path.join(config.OUTPUT_DIR, f"{base_name}_cleaned.csv")
     try:
         df_after.to_csv(output_csv_path, index=False, encoding="utf-8")
         print(f"  清洗后的CSV已导出: {output_csv_path}")

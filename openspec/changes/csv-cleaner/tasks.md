@@ -52,7 +52,7 @@
 - [x] Task 6.1: Connect all modules
 - [x] Task 6.2: Implement run_pipeline()
 - [x] Task 6.3: Export cleaned CSV files
-- [ ] Task 6.4: 输出结果修改为和原文件名保持一致
+- [x] Task 6.4: 输出结果修改为和原文件名保持一致
 ---
 
 ## Phase 7: Testing and Verification
