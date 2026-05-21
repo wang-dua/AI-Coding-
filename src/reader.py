@@ -96,3 +96,6 @@ def load_csv(file_path):
     except Exception as e:
         print(f"[Error] 加载文件时发生错误: {file_path}, {type(e).__name__}: {e}")
         return None
+
+def func():
+    print("import ok")
