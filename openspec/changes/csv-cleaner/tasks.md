@@ -51,7 +51,7 @@
 
 - [x] Task 6.1: Connect all modules
 - [x] Task 6.2: Implement run_pipeline()
-- [ ] Task 6.3: Export cleaned CSV files
+- [x] Task 6.3: Export cleaned CSV files
 
 ---
 
