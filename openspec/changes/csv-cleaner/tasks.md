@@ -17,7 +17,7 @@
 - [x] Task 2.1: Implement encoding detection
 - [x] Task 2.2: Implement delimiter detection
 - [x] Task 2.3: Implement safe CSV loading
-- [ ] Task 2.4: Add exception handling
+- [x] Task 2.4: Add exception handling
 
 ---
 
