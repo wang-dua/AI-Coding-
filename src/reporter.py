@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
 """Reporter 模块 - 负责收集清洗统计信息、生成清洗报告"""
 
+import json
+import os
+
 import pandas as pd
 
 
@@ -198,3 +201,132 @@ def generate_report(df_before, df_after):
     }
 
     return report
+
+
+def export_markdown_report(report_data, output_path):
+    """将清洗报告导出为 Markdown 文件
+
+    将 generate_report 返回的字典格式化为可读性好的 Markdown 报告并写入文件。
+
+    Args:
+        report_data (dict): generate_report 返回的报告数据
+        output_path (str): 输出文件路径
+
+    Returns:
+        str: 输出文件的绝对路径
+    """
+    lines = []
+
+    # 标题
+    lines.append("# CSV 数据清洗报告")
+    lines.append("")
+
+    # 1. 行统计
+    lines.append("## 1. 行统计")
+    lines.append("")
+    row_stats = report_data.get("row_statistics", {})
+    lines.append("| 指标 | 值 |")
+    lines.append("|------|------|")
+    lines.append(f"| 清洗前行数 | {row_stats.get('rows_before', 0)} |")
+    lines.append(f"| 清洗后行数 | {row_stats.get('rows_after', 0)} |")
+    lines.append(f"| 移除行数 | {row_stats.get('rows_removed', 0)} |")
+    removed_pct = row_stats.get('rows_removed_percent', 0.0)
+    lines.append(f"| 移除比例 | {removed_pct:.2%} |")
+    lines.append("")
+
+    # 2. 缺失值统计
+    lines.append("## 2. 缺失值统计")
+    lines.append("")
+    missing_stats = report_data.get("missing_value_statistics", {})
+
+    # 2.1 各列缺失值
+    lines.append("### 各列缺失值")
+    lines.append("")
+    lines.append("| 列名 | 清洗前 | 清洗后 |")
+    lines.append("|------|--------|--------|")
+    for col_info in missing_stats.get("missing_per_column", []):
+        lines.append(
+            f"| {col_info.get('column', '')} "
+            f"| {col_info.get('before', 0)} "
+            f"| {col_info.get('after', 0)} |"
+        )
+    lines.append("")
+
+    # 2.2 总计
+    lines.append("### 总计")
+    lines.append("")
+    lines.append("| 指标 | 值 |")
+    lines.append("|------|------|")
+    lines.append(f"| 清洗前总缺失值 | {missing_stats.get('total_missing_before', 0)} |")
+    lines.append(f"| 清洗后总缺失值 | {missing_stats.get('total_missing_after', 0)} |")
+    lines.append(f"| 减少缺失值 | {missing_stats.get('total_missing_reduced', 0)} |")
+    reduced_pct = missing_stats.get('total_missing_reduced_percent', 0.0)
+    lines.append(f"| 减少比例 | {reduced_pct:.2%} |")
+    lines.append("")
+
+    # 3. 清洗操作记录
+    lines.append("## 3. 清洗操作记录")
+    lines.append("")
+    cleaning_ops = report_data.get("cleaning_operations", {})
+    operations = cleaning_ops.get("operations", [])
+
+    if not operations:
+        lines.append("无清洗操作记录。")
+        lines.append("")
+    else:
+        for i, op in enumerate(operations, 1):
+            op_name = op.get("operation", "未知操作")
+            lines.append(f"### 操作 {i}: {op_name}")
+            lines.append("")
+            affected = op.get("affected_columns", [])
+            if affected:
+                lines.append(f"- **受影响列**: {', '.join(str(c) for c in affected)}")
+            details = op.get("details", {})
+            if details:
+                lines.append("- **详情**:")
+                for key, value in details.items():
+                    if isinstance(value, dict):
+                        # 嵌套详情（如 fill_details 和 type_changes）
+                        for sub_key, sub_value in value.items():
+                            if isinstance(sub_value, dict):
+                                sub_items = ", ".join(
+                                    f"{k}: {v}" for k, v in sub_value.items()
+                                )
+                                lines.append(f"  - {sub_key}: {sub_items}")
+                            else:
+                                lines.append(f"  - {sub_key}: {sub_value}")
+                    else:
+                        lines.append(f"  - {key}: {value}")
+            lines.append("")
+
+    # 写入文件
+    output_dir = os.path.dirname(output_path)
+    if output_dir:
+        os.makedirs(output_dir, exist_ok=True)
+
+    with open(output_path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+
+    return os.path.abspath(output_path)
+
+
+def export_json_report(report_data, output_path):
+    """将清洗报告导出为 JSON 文件
+
+    将 generate_report 返回的字典序列化为结构化的 JSON 文件。
+
+    Args:
+        report_data (dict): generate_report 返回的报告数据
+        output_path (str): 输出文件路径
+
+    Returns:
+        str: 输出文件的绝对路径
+    """
+    output_dir = os.path.dirname(output_path)
+    if output_dir:
+        os.makedirs(output_dir, exist_ok=True)
+
+    with open(output_path, "w", encoding="utf-8") as f:
+        json.dump(report_data, f, ensure_ascii=False, indent=2)
+
+    return os.path.abspath(output_path)

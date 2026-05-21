@@ -43,7 +43,7 @@
 - [x] Task 5.1: Generate row statistics
 - [x] Task 5.2: Generate missing value statistics
 - [x] Task 5.3: Record cleaning operations
-- [ ] Task 5.4: Export Markdown/JSON report
+- [x] Task 5.4: Export Markdown/JSON report
 
 ---
 
