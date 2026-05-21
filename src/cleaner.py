@@ -31,3 +31,25 @@ def missing_value_statistics(df):
         "missing_ratio_per_column": missing_ratio_per_column,
         "columns_with_missing": columns_with_missing
     }
+
+
+def clean_missing_values(df, strategy="drop"):
+    """处理缺失值
+
+    根据指定策略对DataFrame中的缺失值进行处理。
+
+    Args:
+        df (pandas.DataFrame): 输入的DataFrame
+        strategy (str): 缺失值处理策略
+            - "drop": 删除包含缺失值的行
+
+    Returns:
+        pandas.DataFrame: 处理后的DataFrame
+
+    Raises:
+        ValueError: 不支持的处理策略
+    """
+    if strategy == "drop":
+        return df.dropna().reset_index(drop=True)
+    else:
+        raise ValueError(f"不支持的处理策略: {strategy}")

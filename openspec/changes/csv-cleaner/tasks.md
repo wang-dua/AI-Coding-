@@ -24,7 +24,7 @@
 ## Phase 3: Cleaner Module
 
 - [x] Task 3.1: Implement missing value statistics
-- [ ] Task 3.2: Implement dropna strategy
+- [x] Task 3.2: Implement dropna strategy
 - [ ] Task 3.3: Implement fillna strategy
 - [ ] Task 3.4: Implement basic type normalization
 
