@@ -49,8 +49,8 @@
 
 ## Phase 6: Pipeline Integration
 
-- [ ] Task 6.1: Connect all modules
-- [ ] Task 6.2: Implement run_pipeline()
+- [x] Task 6.1: Connect all modules
+- [x] Task 6.2: Implement run_pipeline()
 - [ ] Task 6.3: Export cleaned CSV files
 
 ---

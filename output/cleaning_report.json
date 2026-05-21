@@ -1,0 +1,39 @@
+{
+  "row_statistics": {
+    "rows_before": 5,
+    "rows_after": 5,
+    "rows_removed": 0,
+    "rows_removed_percent": 0.0
+  },
+  "missing_value_statistics": {
+    "missing_per_column": [
+      {
+        "column": "id",
+        "before": 0,
+        "after": 0
+      },
+      {
+        "column": "name",
+        "before": 0,
+        "after": 0
+      },
+      {
+        "column": "score",
+        "before": 0,
+        "after": 0
+      },
+      {
+        "column": "grade",
+        "before": 0,
+        "after": 0
+      }
+    ],
+    "total_missing_before": 0,
+    "total_missing_after": 0,
+    "total_missing_reduced": 0,
+    "total_missing_reduced_percent": 0.0
+  },
+  "cleaning_operations": {
+    "operations": []
+  }
+}
