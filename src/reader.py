@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Reader 模块 - 负责CSV文件的编码检测、分隔符检测和安全加载"""
 
+import csv
 import chardet
 
 
@@ -34,3 +35,28 @@ def detect_encoding(file_path):
     encoding = encoding.lower()
 
     return encoding
+
+
+def detect_delimiter(file_path, encoding='utf-8'):
+    """检测CSV文件的分隔符
+
+    使用 csv.Sniffer 自动检测文件中使用的分隔符。
+
+    Args:
+        file_path (str): CSV文件路径
+        encoding (str): 文件编码，默认为 'utf-8'
+
+    Returns:
+        str: 检测到的分隔符，如 ',', '\\t', ';' 等。
+             如果检测失败，默认回退到 ','。
+
+    Raises:
+        FileNotFoundError: 文件不存在时抛出
+    """
+    with open(file_path, 'r', encoding=encoding) as f:
+        sample = f.read(8192)
+        try:
+            dialect = csv.Sniffer().sniff(sample)
+            return dialect.delimiter
+        except csv.Error:
+            return ','
