@@ -2,6 +2,7 @@
 """Cleaner 模块 - 负责缺失值处理和类型标准化"""
 
 import pandas as pd
+import numpy as np
 
 
 def missing_value_statistics(df):
@@ -42,6 +43,8 @@ def clean_missing_values(df, strategy="drop"):
         df (pandas.DataFrame): 输入的DataFrame
         strategy (str): 缺失值处理策略
             - "drop": 删除包含缺失值的行
+            - "mean_imputation": 用均值填充数值列的缺失值
+            - "forward_fill": 前向填充缺失值
 
     Returns:
         pandas.DataFrame: 处理后的DataFrame
@@ -51,5 +54,11 @@ def clean_missing_values(df, strategy="drop"):
     """
     if strategy == "drop":
         return df.dropna().reset_index(drop=True)
+    elif strategy == "mean_imputation":
+        numeric_cols = df.select_dtypes(include=[np.number]).columns
+        df[numeric_cols] = df[numeric_cols].fillna(df[numeric_cols].mean())
+        return df
+    elif strategy == "forward_fill":
+        return df.ffill()
     else:
         raise ValueError(f"不支持的处理策略: {strategy}")
