@@ -63,7 +63,7 @@
 - [x] Task 7.4: Verify full pipeline execution
 
 - [x] Task 7.5: Align Reader module with updated specification
-- [ ] Task 7.6: Align Cleaner module with updated specification
+- [x] Task 7.6: Align Cleaner module with updated specification
 - [ ] Task 7.7: Align Validator module with updated specification
 - [ ] Task 7.8: Align Reporter module with updated speification
 ---

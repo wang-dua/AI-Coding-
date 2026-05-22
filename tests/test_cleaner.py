@@ -249,3 +249,140 @@ class TestNormalizeTypes:
         result = normalize_types(df)
         assert pd.api.types.is_numeric_dtype(result["val"])
 
+
+# ============================================================
+# Empty Dataset 测试（更新 spec 场景）
+# ============================================================
+
+class TestCleanMissingEmptyDataset:
+    """空 DataFrame 缺失值处理测试"""
+
+    def test_clean_empty_dataframe_drop(self):
+        """空 DataFrame 使用 drop 策略应安全返回空 DataFrame"""
+        df = pd.DataFrame()
+        result = clean_missing_values(df, strategy="drop")
+        assert isinstance(result, pd.DataFrame)
+        assert len(result) == 0
+
+    def test_clean_empty_dataframe_mean(self):
+        """空 DataFrame 使用 mean_imputation 策略应安全返回空 DataFrame"""
+        df = pd.DataFrame()
+        result = clean_missing_values(df, strategy="mean_imputation")
+        assert isinstance(result, pd.DataFrame)
+        assert len(result) == 0
+
+    def test_clean_empty_dataframe_ffill(self):
+        """空 DataFrame 使用 forward_fill 策略应安全返回空 DataFrame"""
+        df = pd.DataFrame()
+        result = clean_missing_values(df, strategy="forward_fill")
+        assert isinstance(result, pd.DataFrame)
+        assert len(result) == 0
+
+    def test_clean_empty_dataframe_with_columns(self):
+        """有列名但无数据的 DataFrame 应安全处理"""
+        df = pd.DataFrame(columns=["a", "b", "c"])
+        result = clean_missing_values(df, strategy="drop")
+        assert isinstance(result, pd.DataFrame)
+        assert list(result.columns) == ["a", "b", "c"]
+        assert len(result) == 0
+
+    def test_normalize_empty_dataframe(self):
+        """空 DataFrame 类型标准化应安全返回空 DataFrame"""
+        df = pd.DataFrame()
+        result = normalize_types(df)
+        assert isinstance(result, pd.DataFrame)
+        assert len(result) == 0
+
+    def test_normalize_empty_dataframe_with_columns(self):
+        """有列名但无数据的 DataFrame 类型标准化应安全返回"""
+        df = pd.DataFrame(columns=["a", "b"])
+        result = normalize_types(df)
+        assert isinstance(result, pd.DataFrame)
+        assert list(result.columns) == ["a", "b"]
+
+
+# ============================================================
+# Invalid Numeric String 测试（更新 spec 场景）
+# ============================================================
+
+class TestInvalidNumericString:
+    """混合数字和非数字字符串列测试"""
+
+    def test_mixed_column_values_preserved(self):
+        """混合列中无效值应保持不变"""
+        df = pd.DataFrame({
+            "mixed": ["abc", "123", "def", "456"]
+        })
+        result = normalize_types(df)
+        # 混合列应保持为 object 类型（无效值保持不变）
+        assert result["mixed"].dtype == object
+        # 原始值应完全保持不变
+        assert list(result["mixed"]) == ["abc", "123", "def", "456"]
+
+    def test_mixed_column_safe_handling(self):
+        """混合列不应崩溃且有效数字字符串不被部分转换"""
+        df = pd.DataFrame({
+            "col": ["hello", "42", "world"]
+        })
+        result = normalize_types(df)
+        assert isinstance(result, pd.DataFrame)
+        assert result["col"].dtype == object
+
+    def test_numeric_column_still_converts(self):
+        """纯数字字符串列仍应正确转换"""
+        df = pd.DataFrame({
+            "nums": ["1", "2", "3"],
+            "text": ["a", "b", "c"]
+        })
+        result = normalize_types(df)
+        assert pd.api.types.is_numeric_dtype(result["nums"])
+        assert result["text"].dtype == object
+
+
+# ============================================================
+# Large Integer Values 测试（更新 spec 场景）
+# ============================================================
+
+class TestLargeIntegerValues:
+    """超大整数值精度保持测试"""
+
+    def test_large_integer_preserved(self):
+        """超大整数应保持数值正确性（不丢失精度）"""
+        large_int = "99999999999999999999"  # 20位数字，超过 int64 范围
+        df = pd.DataFrame({
+            "big_num": [large_int]
+        })
+        result = normalize_types(df)
+        # 超大整数应保留原始字符串值以避免精度丢失
+        assert str(result["big_num"].iloc[0]) == large_int
+
+    def test_large_integer_not_converted_to_float(self):
+        """超大整数不应被转换为有精度损失的 float"""
+        df = pd.DataFrame({
+            "big_num": ["99999999999999999999", "88888888888888888888"]
+        })
+        result = normalize_types(df)
+        # 应保持为 object 类型（字符串）而非 float64
+        assert result["big_num"].dtype == object
+        assert str(result["big_num"].iloc[0]) == "99999999999999999999"
+        assert str(result["big_num"].iloc[1]) == "88888888888888888888"
+
+    def test_normal_integers_still_convert(self):
+        """正常范围内的整数仍应被正确转换为数值类型"""
+        df = pd.DataFrame({
+            "num": ["100", "200", "300"]
+        })
+        result = normalize_types(df)
+        assert pd.api.types.is_numeric_dtype(result["num"])
+        assert list(result["num"]) == [100, 200, 300]
+
+    def test_int64_max_still_convertible(self):
+        """int64 范围内的最大整数仍应可正确转换"""
+        max_int64 = str(2**63 - 1)  # 9223372036854775807
+        df = pd.DataFrame({
+            "num": [max_int64]
+        })
+        result = normalize_types(df)
+        assert pd.api.types.is_numeric_dtype(result["num"])
+        assert result["num"].iloc[0] == 2**63 - 1
+

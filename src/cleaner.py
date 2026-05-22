@@ -68,6 +68,7 @@ def normalize_types(df):
     """对DataFrame进行基本类型标准化
 
     尝试将可以转换为数值类型的列进行转换。
+    对于超大整数（超过 int64 范围），跳过转换以避免精度丢失。
 
     Args:
         df (pandas.DataFrame): 输入的DataFrame
@@ -77,7 +78,19 @@ def normalize_types(df):
     """
     for col in df.columns:
         try:
-            df[col] = pd.to_numeric(df[col])
+            converted = pd.to_numeric(df[col])
+            # 检测超大整数精度丢失：如果转换结果为 float64 且原始值为整数字符串，
+            # 则检查是否存在超过 float53 精度的大整数
+            if pd.api.types.is_float_dtype(converted) and converted.notna().any():
+                originals = df[col].astype(str)
+                is_integer_string = originals.str.match(r'^-?\d+$', na=False)
+                if is_integer_string.any():
+                    float_vals = converted[is_integer_string]
+                    # float64 可精确表示的整数范围为 ±2^53
+                    if (float_vals.abs() > 2**53).any():
+                        # 跳过转换，保留原始字符串以避免精度丢失
+                        continue
+            df[col] = converted
         except (ValueError, TypeError):
             pass
     return df
