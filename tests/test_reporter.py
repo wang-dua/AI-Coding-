@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from src.reporter import (
     generate_row_statistics,
+    generate_missing_value_statistics,
     generate_report,
     record_cleaning_operations,
     export_json_report,
@@ -300,3 +301,60 @@ class TestExportJsonReport:
             assert "row_statistics" in data
             assert "missing_value_statistics" in data
             assert data["row_statistics"]["rows_before"] == 2
+
+
+# ============================================================
+# 缺失值统计测试（迁移自 test_reporter_missing.py）
+# ============================================================
+
+class TestGenerateMissingValueStatistics:
+    """缺失值统计功能测试（generate_missing_value_statistics）"""
+
+    def test_missing_stats_basic(self):
+        """测试基本的缺失值统计（有缺失值被清洗）"""
+        df_before = pd.DataFrame({
+            "name": ["Alice", "Bob", None, "David"],
+            "age": [25, None, None, 30],
+            "city": ["NYC", "LA", "Chicago", None]
+        })
+        df_after = pd.DataFrame({
+            "name": ["Alice", "Bob", "David"],
+            "age": [25, 0, 30],
+            "city": ["NYC", "LA", "Chicago"]
+        })
+
+        result = generate_missing_value_statistics(df_before, df_after)
+
+        assert result["total_missing_before"] == 4
+        assert result["total_missing_after"] == 0
+        assert result["total_missing_reduced"] == 4
+        assert result["total_missing_reduced_percent"] == 1.0
+        assert len(result["missing_per_column"]) == 3
+
+    def test_missing_stats_no_missing(self):
+        """无缺失值时统计应为零"""
+        df = pd.DataFrame({"a": [1, 2, 3], "b": [4, 5, 6]})
+        result = generate_missing_value_statistics(df, df)
+
+        assert result["total_missing_before"] == 0
+        assert result["total_missing_after"] == 0
+        assert result["total_missing_reduced"] == 0
+        assert result["total_missing_reduced_percent"] == 0.0
+
+    def test_missing_stats_in_report(self):
+        """generate_report 的结果应包含 missing_value_statistics"""
+        df_before = pd.DataFrame({
+            "name": ["Alice", "Bob", None, "David"],
+            "age": [25, None, None, 30],
+            "city": ["NYC", "LA", "Chicago", None]
+        })
+        df_after = pd.DataFrame({
+            "name": ["Alice", "Bob", "David"],
+            "age": [25, 0, 30],
+            "city": ["NYC", "LA", "Chicago"]
+        })
+
+        report = generate_report(df_before, df_after)
+        assert "missing_value_statistics" in report
+        assert report["row_statistics"]["rows_before"] == 4
+        assert report["row_statistics"]["rows_after"] == 3
