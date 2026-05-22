@@ -1,78 +1,78 @@
-# Proposal: CSV Data Cleaning Tool
+# Proposal: CSV 数据清洗工具
 
-## Background
+## 背景
 
-CSV files are widely used in data exchange and analysis workflows.  
-However, real-world CSV datasets often contain issues such as:
+CSV 文件广泛应用于数据交换和分析工作流中。
+然而，实际场景中的 CSV 数据集通常存在以下问题：
 
-- inconsistent file encodings
-- missing values
-- invalid or mixed data formats
-- inconsistent delimiters
+- 文件编码不一致
+- 缺失值
+- 无效或混合的数据格式
+- 分隔符不一致
 
-Manual data cleaning is inefficient and error-prone.  
-Therefore, this project aims to develop a lightweight CSV data cleaning tool to automate common preprocessing tasks.
-
----
-
-## Goals
-
-The project aims to implement a command-line CSV cleaning tool with the following capabilities:
-
-- automatically detect CSV file encoding
-- automatically detect delimiters
-- safely load CSV files into memory
-- perform missing value cleaning
-- validate basic data integrity
-- generate a cleaning report
-- export cleaned CSV files
+手动清洗数据效率低下且容易出错。
+因此，本项目旨在开发一个轻量级的 CSV 数据清洗工具，以自动化常见的预处理任务。
 
 ---
 
-## Scope
+## 目标
 
-### Included
+本项目旨在实现一个命令行 CSV 清洗工具，具备以下能力：
 
-- CSV file reading
-- encoding detection
-- delimiter detection
-- missing value handling
-- basic data validation
-- cleaning report generation
-- command-line execution
+- 自动检测 CSV 文件编码
+- 自动检测分隔符
+- 安全加载 CSV 文件到内存
+- 执行缺失值清洗
+- 验证基本数据完整性
+- 生成清洗报告
+- 导出清洗后的 CSV 文件
 
-### Excluded
+---
+
+## 范围
+
+### 包含
+
+- CSV 文件读取
+- 编码检测
+- 分隔符检测
+- 缺失值处理
+- 基本数据验证
+- 清洗报告生成
+- 命令行执行
+
+### 不包含
 
 - Web UI
-- database integration
-- distributed processing
-- machine learning features
-- large-scale distributed datasets
+- 数据库集成
+- 分布式处理
+- 机器学习功能
+- 大规模分布式数据集
 
 ---
 
-## Acceptance Criteria
+## 验收标准
 
-- [ ] The system can correctly read UTF-8 and GBK encoded CSV files
-- [ ] The system can automatically detect common delimiters
-- [ ] The system can process missing values successfully
-- [ ] The system can export cleaned CSV files
-- [ ] The system can generate cleaning reports
-- [ ] Core functions have corresponding unit tests
-- [ ] Test pass rate is greater than or equal to 80%
+- [ ] 系统能正确读取 UTF-8 和 GBK 编码的 CSV 文件
+- [ ] 系统能自动检测常见分隔符
+- [ ] 系统能成功处理缺失值
+- [ ] 系统能导出清洗后的 CSV 文件
+- [ ] 系统能生成清洗报告
+- [ ] 核心功能有对应的单元测试
+- [ ] 测试通过率大于等于 80%
 
 ---
 
-## Tech Stack
+## 技术栈
 
-- Language: Python 3.7
-- Libraries:
+- 语言：Python 3.7
+- 库：
   - pandas
   - chardet
   - pytest
-- Development Tools:
+- 开发工具：
   - PyCharm
   - Git
   - OpenSpec
-- Runtime Environment:
-  - Local command-line environment
+- 运行环境：
+  - 本地命令行环境

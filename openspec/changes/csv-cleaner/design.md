@@ -1,28 +1,28 @@
-# Design: CSV Data Cleaning Tool
+# Design: CSV 数据清洗工具
 
-## Architecture Overview
+## 架构概述
 
-The system adopts a modular pipeline architecture.
+系统采用模块化管道架构。
 
-The processing flow is:
+处理流程为：
 
 Reader → Cleaner → Validator → Reporter
 
-Each module is responsible for a single stage of the CSV cleaning workflow.
+每个模块负责 CSV 清洗工作流中的单个阶段。
 
 ---
 
-## Module Design
+## 模块设计
 
-### Module 1: Reader
+### 模块 1：Reader
 
-Responsibilities:
+职责：
 
-- detect file encoding
-- detect delimiter
-- safely load CSV files
+- 检测文件编码
+- 检测分隔符
+- 安全加载 CSV 文件
 
-Interfaces:
+接口：
 
 - detect_encoding(file_path)
 - detect_delimiter(file_path)
@@ -30,71 +30,71 @@ Interfaces:
 
 ---
 
-### Module 2: Cleaner
+### 模块 2：Cleaner
 
-Responsibilities:
+职责：
 
-- process missing values
-- perform basic type conversion
-- clean invalid data
+- 处理缺失值
+- 执行基本类型转换
+- 清洗无效数据
 
-Interfaces:
+接口：
 
 - clean_missing_values(df)
 - normalize_types(df)
 
 ---
 
-### Module 3: Validator
+### 模块 3：Validator
 
-Responsibilities:
+职责：
 
-- validate empty values
-- validate numeric columns
-- generate validation results
+- 验证空值
+- 验证数值列
+- 生成验证结果
 
-Interfaces:
+接口：
 
 - validate_dataframe(df)
 
 ---
 
-### Module 4: Reporter
+### 模块 4：Reporter
 
-Responsibilities:
+职责：
 
-- collect cleaning statistics
-- generate cleaning reports
-- export reports
+- 收集清洗统计信息
+- 生成清洗报告
+- 导出报告
 
-Interfaces:
+接口：
 
 - generate_report(df_before, df_after)
 
 ---
 
-### Module 5: Main Pipeline
+### 模块 5：Main Pipeline
 
-Responsibilities:
+职责：
 
-- organize execution flow
-- coordinate modules
-- manage configurations
+- 组织执行流程
+- 协调各模块
+- 管理配置
 
-Interfaces:
+接口：
 
 - run_pipeline(input_path)
 
 ---
 
-## Data Flow
+## 数据流
 
-1. User provides input CSV file
-2. Reader loads CSV into DataFrame
-3. Cleaner processes missing values
-4. Validator checks cleaned data
-5. Reporter generates summary report
-6. Cleaned CSV is exported
+1. 用户提供输入 CSV 文件
+2. Reader 将 CSV 加载为 DataFrame
+3. Cleaner 处理缺失值
+4. Validator 检查清洗后的数据
+5. Reporter 生成汇总报告
+6. 导出清洗后的 CSV 文件
 
 ---
 
