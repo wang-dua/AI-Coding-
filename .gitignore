@@ -1,0 +1,23 @@
+# IDE
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# virtual env
+venv/
+.env/
+
+# pytest
+.pytest_cache/
+
+# build
+dist/
+build/
+
+# macOS
+.DS_Store
+
+SCRIPT.md
